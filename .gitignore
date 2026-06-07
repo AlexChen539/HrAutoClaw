@@ -1,0 +1,51 @@
+# Python / uv
+.venv/
+.uv-cache/
+.pycache/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Frontend dependencies and build outputs
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+data/openclaw/email_config.json
+
+# macOS / editor noise
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+
+# Demo runtime outputs and caches
+data/demo.db
+data/uploads/
+data/openclaw/runtime/
+data/openclaw/output/
+data/openclaw/agent_workspace/
+data/openclaw/email_logs/
+data/openclaw/online_source/
+data/openclaw/validation/
+data/openclaw/input/
+data/openclaw/master_tables/
+data/openclaw/raw/
+data/openclaw/tencent_doc_import/*
+!data/openclaw/tencent_doc_import/README.md
+
+# Generated validation-failure outputs; keep only source cases.
+data/openclaw/validation_failure/validation_failure_report.json
+data/openclaw/validation_failure/validation_failure_repaired.json
+data/openclaw/validation_failure/validation_failure_recheck_report.json
+
+# Local OpenClaw agent state; keep agent prompts and skills.
+workspace/agents/**/.openclaw/
+workspace/agents/**/runtime/
+workspace/agents/**/memory/
+workspace/agents/**/notified_candidates.json
+workspace/agents/validation-agent/*.py

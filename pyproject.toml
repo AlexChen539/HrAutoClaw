@@ -1,0 +1,17 @@
+[project]
+name = "openclaw-hr-ops-dashboard"
+version = "0.2.0"
+description = "OpenClaw file-ops HR dashboard with FastAPI compute and React board sync."
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.uv]
+package = false
