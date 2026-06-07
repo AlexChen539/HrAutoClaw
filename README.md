@@ -70,19 +70,18 @@ TENCENT_DOC_FILE_ID=your_tencent_doc_file_id
 OPENCLAW_GATEWAY_TOKEN=
 ```
 
-说明：
-
-- `.env` 是本地文件，不提交。
-- `.env.example` 会提交，用来说明需要哪些变量。
-- 腾讯文档 API 的真实 token 不在本仓库维护；请在本地 MCP/mcporter 或等价配置中维护。
-- `OPENCLAW_GATEWAY_TOKEN` 可以放在 OpenClaw 主工程自己的 `.env` 中，也可以通过当前 shell 环境传入。
-
 ## 安装依赖
 
-后端使用 `uv`：
+后端使用 `uv`，依赖包在 `pyproject.toml` 中维护：`fastapi`、`uvicorn[standard]`。
 
 ```bash
-uv sync
+UV_CACHE_DIR=.uv-cache uv sync
+```
+
+一行可直接粘贴的后端安装 + 启动命令：
+
+```bash
+UV_CACHE_DIR=.uv-cache uv sync && UV_CACHE_DIR=.uv-cache uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 9000
 ```
 
 前端使用 npm：
