@@ -68,7 +68,7 @@ TENCENT_DOC_FILE_ID_DEFAULT = os.getenv("TENCENT_DOC_FILE_ID", "DZGZnaVhETkhyc3N
 TENCENT_DOC_SNAPSHOT_FILE = ONLINE_SOURCE_DIR / "tencent_doc_file_5.latest.json"
 TENCENT_DOC_META_FILE = ONLINE_SOURCE_DIR / "tencent_doc_file_5.meta.json"
 
-OPENCLAW_ROOT = Path(os.getenv("OPENCLAW_ROOT", "/Users/alex/openclaw"))
+OPENCLAW_ROOT = Path(os.getenv("OPENCLAW_ROOT", "../openclaw")).expanduser().resolve()
 OPENCLAW_CLI = os.getenv("OPENCLAW_CLI", str(OPENCLAW_ROOT / "node_modules" / ".bin" / "openclaw"))
 OPENCLAW_DATA_AGENT_TIMEOUT = 300
 OPENCLAW_VALIDATION_AGENT_TIMEOUT = 300

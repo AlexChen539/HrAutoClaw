@@ -1,6 +1,6 @@
 # OpenClaw HR Ops Dashboard Demo
 
-这是一个招聘运营自动化看板 Demo。仓库本身只放业务看板、后端调度、Demo 数据和 Agent workspace，不直接包含 OpenClaw 主工程。
+这是一个招聘运营自动化看板 Demo。仓库只包含业务看板、后端调度、Demo 数据和本 Demo 使用的 Agent workspace；OpenClaw 主工程作为外部依赖单独配置。
 
 ## 项目关系
 
@@ -12,14 +12,14 @@ marivis-web-demo
   └─ workspace/agents/         本 Demo 的 OpenClaw Agent 定义和 skills
 
 openclaw
-  └─ /Users/alex/openclaw      外部 OpenClaw 主工程，由本 Demo 调用
+  └─ external checkout         外部 OpenClaw 主工程，由本 Demo 调用
 ```
 
-本仓库不会上传 `/Users/alex/openclaw`。OpenClaw 需要单独 clone/安装，并通过 `.env` 告诉 Demo 它在哪里。
+本仓库不需要包含 OpenClaw 主工程。使用者需要自己准备一个 OpenClaw checkout，然后在 `.env` 里配置它的路径。
 
 ## Skills 放在哪里
 
-本 Demo 的 skills 已经放在本仓库的 Agent workspace 里面：
+本 Demo 的 skills 放在本仓库的 Agent workspace 里：
 
 ```text
 workspace/agents/data-agent/skills/recruitment-pipeline-def/SKILL.md
@@ -27,7 +27,7 @@ workspace/agents/validation-agent/skills/data-validation-skill/SKILL.md
 workspace/agents/action-agent/skills/email-notification-skill/SKILL.md
 ```
 
-这些 skills 和对应的 Agent prompt 一起提交：
+Agent prompt 放在：
 
 ```text
 workspace/agents/data-agent/AGENTS.md
@@ -35,38 +35,38 @@ workspace/agents/validation-agent/AGENTS.md
 workspace/agents/action-agent/AGENTS.md
 ```
 
-后端读取 Agent 定义的位置是：
+使用者不需要把这些 skills 复制到 OpenClaw 主工程里；保持在本仓库 `workspace/agents/**/skills/` 即可。后端会读取本仓库的 `workspace/agents/`，再通过 OpenClaw CLI/Gateway 调用对应 Agent。
 
-```text
-workspace/agents/
-```
+## 环境变量
 
-也就是说，别人拿到这个仓库后，不需要把 skills 放进 `/Users/alex/openclaw` 里面；保持在本仓库的 `workspace/agents/**/skills/` 即可。后端会把任务发给 OpenClaw CLI/Gateway，Agent 执行时按这个 workspace 的定义处理。
-
-## 环境文件
-
-本地使用 `.env`，仓库上传 `.env.example`。
+复制模板：
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo
 cp .env.example .env
 ```
 
-当前本机 Demo 的 `.env` 示例：
+需要配置的变量：
 
 ```env
+# Dashboard backend
 MARIVIS_HOST=127.0.0.1
 MARIVIS_PORT=9000
+
+# Frontend dev server proxy
 VITE_BACKEND_URL=http://127.0.0.1:9000
 
-OPENCLAW_ROOT=/Users/alex/openclaw
-OPENCLAW_CLI=/Users/alex/openclaw/node_modules/.bin/openclaw
-OPENCLAW_STATE_DIR=/Users/alex/openclaw/.local-state
-OPENCLAW_CONFIG_PATH=/Users/alex/openclaw/.local-state/openclaw.json
-OPENCLAW_HOME=/Users/alex/openclaw/.local-home
+# External OpenClaw checkout
+OPENCLAW_ROOT=/path/to/openclaw
+OPENCLAW_CLI=/path/to/openclaw/node_modules/.bin/openclaw
+OPENCLAW_STATE_DIR=/path/to/openclaw/.local-state
+OPENCLAW_CONFIG_PATH=/path/to/openclaw/.local-state/openclaw.json
+OPENCLAW_HOME=/path/to/openclaw/.local-home
 OPENCLAW_GATEWAY_URL=http://127.0.0.1:18789
 
-TENCENT_DOC_FILE_ID=DZGZnaVhETkhyc3NT
+# Tencent Docs JSON source
+TENCENT_DOC_FILE_ID=your_tencent_doc_file_id
+
+# Optional. Usually read from the OpenClaw checkout's own .env.
 OPENCLAW_GATEWAY_TOKEN=
 ```
 
@@ -74,33 +74,26 @@ OPENCLAW_GATEWAY_TOKEN=
 
 - `.env` 是本地文件，不提交。
 - `.env.example` 会提交，用来说明需要哪些变量。
-- `OPENCLAW_GATEWAY_TOKEN` 通常不用写在本仓库 `.env`，后端会优先从 `/Users/alex/openclaw/.env` 读取。
-- 腾讯文档 API 的真实 token 不在本仓库维护，通常在本机 `mcporter` 配置里。
+- 腾讯文档 API 的真实 token 不在本仓库维护；请在本地 MCP/mcporter 或等价配置中维护。
+- `OPENCLAW_GATEWAY_TOKEN` 可以放在 OpenClaw 主工程自己的 `.env` 中，也可以通过当前 shell 环境传入。
 
 ## 安装依赖
 
 后端使用 `uv`：
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo
-UV_CACHE_DIR=.uv-cache uv sync
+uv sync
 ```
 
 前端使用 npm：
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo/frontend
+cd frontend
 npm install
+cd ..
 ```
 
-OpenClaw 主工程单独安装：
-
-```bash
-cd /Users/alex/openclaw
-npm install
-```
-
-如果 OpenClaw 使用 pnpm，则按 OpenClaw 自己的 README 执行对应安装命令。
+OpenClaw 主工程请按 OpenClaw 自己的 README 安装依赖。只要 `.env` 里的 `OPENCLAW_ROOT` 和 `OPENCLAW_CLI` 指向正确即可。
 
 ## 启动顺序
 
@@ -109,7 +102,6 @@ npm install
 ### 终端 A：启动看板后端
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo
 UV_CACHE_DIR=.uv-cache uv run uvicorn backend.app.main:app --host 127.0.0.1 --port 9000
 ```
 
@@ -121,14 +113,25 @@ http://127.0.0.1:9000
 
 ### 终端 B：启动 OpenClaw Gateway
 
-```bash
-cd /Users/alex/openclaw
+进入你的 OpenClaw 主工程目录，然后启动 Gateway：
 
+```bash
 env \
-  OPENCLAW_STATE_DIR=/Users/alex/openclaw/.local-state \
-  OPENCLAW_CONFIG_PATH=/Users/alex/openclaw/.local-state/openclaw.json \
-  OPENCLAW_HOME=/Users/alex/openclaw/.local-home \
-  OPENCLAW_GATEWAY_TOKEN=$(grep '^OPENCLAW_GATEWAY_TOKEN=' /Users/alex/openclaw/.env | cut -d= -f2-) \
+  OPENCLAW_STATE_DIR=/path/to/openclaw/.local-state \
+  OPENCLAW_CONFIG_PATH=/path/to/openclaw/.local-state/openclaw.json \
+  OPENCLAW_HOME=/path/to/openclaw/.local-home \
+  OPENCLAW_GATEWAY_TOKEN=your_gateway_token \
+  node openclaw.mjs gateway run --port 18789 --verbose
+```
+
+如果 OpenClaw 主工程已经有自己的 `.env`，也可以从那里读取 token：
+
+```bash
+env \
+  OPENCLAW_STATE_DIR=/path/to/openclaw/.local-state \
+  OPENCLAW_CONFIG_PATH=/path/to/openclaw/.local-state/openclaw.json \
+  OPENCLAW_HOME=/path/to/openclaw/.local-home \
+  OPENCLAW_GATEWAY_TOKEN=$(grep '^OPENCLAW_GATEWAY_TOKEN=' /path/to/openclaw/.env | cut -d= -f2-) \
   node openclaw.mjs gateway run --port 18789 --verbose
 ```
 
@@ -139,7 +142,7 @@ env \
 如果要改前端并热更新：
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo/frontend
+cd frontend
 npm run dev
 ```
 
@@ -151,7 +154,7 @@ http://127.0.0.1:5173
 
 Vite 会按 `.env` 里的 `VITE_BACKEND_URL` 把 `/api` 转发到后端。
 
-### 终端 D：公网 Tunnel，可选
+### 公网 Tunnel，可选
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:9000
@@ -162,8 +165,9 @@ cloudflared tunnel --url http://127.0.0.1:9000
 如果要让 FastAPI 直接托管最新前端静态文件：
 
 ```bash
-cd /Users/alex/.codex/marivis-web-demo/frontend
+cd frontend
 npm run build
+cd ..
 ```
 
 构建产物在：
