@@ -117,6 +117,7 @@ button.secondary, .filters button { background: #fff7e8; color: var(--ink); bord
 .miniBarRow b { text-align: right; font-variant-numeric: tabular-nums; }
 .miniBarTrack { height: 18px; border-radius: 999px; background: rgba(24,36,28,.08); overflow: hidden; }
 .miniBarFill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1f8a4c, #85baff); box-shadow: 0 5px 14px rgba(31,138,76,.18); }
+.miniBarFill.rejected { background: linear-gradient(90deg, #d73535, #ef4444); box-shadow: 0 5px 14px rgba(239,68,68,.18); }
 .lineChart { min-height: 142px; }
 .lineChart svg { width: 100%; height: 142px; display: block; overflow: visible; }
 .chartAxis { stroke: rgba(24,36,28,.44); stroke-width: 1.4; }

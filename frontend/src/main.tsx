@@ -101,12 +101,17 @@ function countEntries(values: Record<string, number>, limit = 6) {
     .slice(0, limit);
 }
 
+function miniBarTone(label: string) {
+  if (label === '已拒绝') return ' rejected';
+  return '';
+}
+
 function MiniBars({ data }: { data: Array<[string, number]> }) {
   const max = Math.max(1, ...data.map(([, value]) => value));
   return <div className="miniBars">
     {data.map(([label, value]) => <div className="miniBarRow" key={label}>
       <span>{label}</span>
-      <div className="miniBarTrack"><div className="miniBarFill" style={{ width: `${Math.max(8, value / max * 100)}%` }} /></div>
+      <div className="miniBarTrack"><div className={`miniBarFill${miniBarTone(label)}`} style={{ width: `${Math.max(8, value / max * 100)}%` }} /></div>
       <b>{value}</b>
     </div>)}
   </div>;
@@ -300,24 +305,20 @@ function App() {
               <strong>{message}</strong>
               <small>{state?.generated_at ? new Date(state.generated_at).toLocaleString('zh-CN') : '--'}</small>
             </div>
-            <div className="hero-charts">
-              <div className="hc-item"><span>候选人</span><strong className="hc-num">{summary?.total_candidates ?? 0}</strong></div>
-              <div className="hc-item"><span>筛选中</span>
-                <div className="hc-bar"><div className="hc-fill screening" style={{width: `${summary?.states.screening ?? 0}0%`}}/></div>
-                <strong className="hc-num">{summary?.states.screening ?? 0}</strong>
-              </div>
-              <div className="hc-item"><span>Offer</span>
-                <div className="hc-bar"><div className="hc-fill offer" style={{width: `${summary?.states.offer ?? 0}0%`}}/></div>
-                <strong className="hc-num">{summary?.states.offer ?? 0}</strong>
-              </div>
-              <div className="hc-item"><span>待复核</span>
-                <div className="hc-bar"><div className="hc-fill pending" style={{width: `${summary?.states.pending ?? 0}0%`}}/></div>
-                <strong className="hc-num">{summary?.states.pending ?? 0}</strong>
-              </div>
-              <div className="hc-item"><span>已拒绝</span>
-                <div className="hc-bar"><div className="hc-fill rejected" style={{width: `${summary?.states.rejected ?? 0}0%`}}/></div>
-                <strong className="hc-num">{summary?.states.rejected ?? 0}</strong>
-              </div>
+	            <div className="hero-charts">
+	              <div className="hc-item"><span>候选人</span><strong className="hc-num">{summary?.total_candidates ?? 0}</strong></div>
+	              <div className="hc-item"><span>筛选中</span>
+	                <strong className="hc-num">{summary?.states.screening ?? 0}</strong>
+	              </div>
+	              <div className="hc-item"><span>Offer</span>
+	                <strong className="hc-num">{summary?.states.offer ?? 0}</strong>
+	              </div>
+	              <div className="hc-item"><span>待复核</span>
+	                <strong className="hc-num">{summary?.states.pending ?? 0}</strong>
+	              </div>
+	              <div className="hc-item"><span>已拒绝</span>
+	                <strong className="hc-num">{summary?.states.rejected ?? 0}</strong>
+	              </div>
               <div className="hc-item"><span>岗位数</span><strong className="hc-num">{Object.keys(summary?.roles ?? {}).length}</strong></div>
             </div>
           </div>
